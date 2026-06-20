@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registon Taymer</title>
+  <style>
+    :root {
+      --blue: #075aa5;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --paper: #fbfcff;
+      --panel: rgba(255, 255, 255, 0.62);
+      --line: rgba(7, 90, 165, 0.12);
+      --accent: #facc15;
+      --warn: #075aa5;
+      --shadow: 0 22px 70px rgba(8, 32, 64, 0.12);
+      --digit-bg: rgba(255, 255, 255, 0.58);
+      --digit-text: #075aa5;
+      --button-bg: #075aa5;
+      --button-text: #ffffff;
+      --modal-bg: rgba(255, 255, 255, 0.94);
+      --radius: 8px;
+      color-scheme: light;
+    }
+
+    body[data-theme="blue"] {
+      --ink: #fff8dc;
+      --muted: rgba(255, 248, 220, 0.66);
+      --paper: #000000;
+      --panel: rgba(0, 0, 0, 0.32);
+      --line: rgba(250, 204, 21, 0.24);
+      --accent: #facc15;
+      --warn: #fff8dc;
+      --shadow: none;
+      --digit-bg: rgba(0, 0, 0, 0);
+      --digit-text: #fff8dc;
+      --button-bg: #facc15;
+      --button-text: #080808;
+      --modal-bg: rgba(9, 9, 9, 0.96);
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(7, 90, 165, 0.08), transparent 34%),
+        linear-gradient(135deg, var(--paper), #ffffff 70%);
+      transition: background 280ms ease, color 280ms ease;
+    }
+
+    body[data-theme="blue"] {
+      background: #000000;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1220px, calc(100vw - 28px));
+      height: 100dvh;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: clamp(8px, 1.7vh, 16px);
+      padding: clamp(10px, 2.4vh, 22px) 0;
+    }
+
+    .topbar,
+    .timer-stage {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border-radius: var(--radius);
+    }
+
+    .topbar {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+    }
+
+    .status-chip {
+      min-width: 108px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent), transparent 74%);
+    }
+
+    .icon-button {
+      min-width: 44px;
+      min-height: 44px;
+      display: inline-grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--digit-bg), transparent 20%);
+      color: var(--ink);
+      font-size: 20px;
+      font-weight: 900;
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .icon-button:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--accent), var(--line) 30%);
+    }
+
+    .timer-stage {
+      position: relative;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: minmax(210px, 0.9fr) minmax(0, 1fr) auto auto;
+      align-items: center;
+      gap: clamp(8px, 1.8vh, 18px);
+      overflow: hidden;
+      padding: clamp(12px, 3vh, 30px);
+    }
+
+    .timer-stage::before {
+      display: none;
+    }
+
+    .school-logo {
+      position: relative;
+      z-index: 1;
+      width: min(96vw, 1320px);
+      max-height: clamp(220px, 42vh, 460px);
+      object-fit: contain;
+      justify-self: center;
+      display: block;
+      border-radius: 4px;
+    }
+
+    body[data-theme="blue"] .school-logo {
+      box-shadow: none;
+    }
+
+    .timer-display {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(5px, 1.2vw, 14px);
+    }
+
+    .digit-block {
+      min-width: 0;
+      min-height: clamp(108px, 26vh, 250px);
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: var(--radius);
+      background: var(--digit-bg);
+      box-shadow: none;
+    }
+
+    .digit {
+      font-family: "Arial Black", Impact, ui-sans-serif, system-ui, sans-serif;
+      font-size: clamp(74px, 19vw, 228px);
+      line-height: 0.82;
+      font-weight: 900;
+      color: var(--digit-text);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 12px 34px rgba(0, 0, 0, 0.12);
+      transform: none;
+    }
+
+    .separator {
+      display: grid;
+      gap: clamp(8px, 1.8vh, 16px);
+      justify-items: center;
+    }
+
+    .separator span {
+      width: clamp(8px, 1vw, 12px);
+      height: clamp(8px, 1vw, 12px);
+      border-radius: 50%;
+      background: var(--digit-text);
+      box-shadow: 0 0 24px color-mix(in srgb, var(--digit-text), transparent 52%);
+    }
+
+    .progress-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--digit-bg), transparent 35%);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--accent);
+      transform-origin: left center;
+      transform: scaleX(1);
+      transition: transform 220ms linear;
+    }
+
+    .timer-meta {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--muted);
+      font-size: clamp(12px, 1.2vw, 14px);
+      font-weight: 800;
+    }
+
+    .control-buttons {
+      display: grid;
+      grid-template-columns: minmax(150px, 1.2fr) minmax(104px, 0.8fr) minmax(124px, 0.8fr);
+      gap: 10px;
+    }
+
+    .control-buttons button,
+    .quick-times button,
+    .theme-toggle button,
+    .modal-actions button {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--digit-bg), transparent 20%);
+      color: var(--ink);
+      font-weight: 900;
+      transition: transform 160ms ease, background 160ms ease, border-color 160ms ease;
+    }
+
+    .control-buttons button:hover,
+    .quick-times button:hover,
+    .theme-toggle button:hover,
+    .modal-actions button:hover {
+      transform: translateY(-1px);
+      border-color: color-mix(in srgb, var(--accent), var(--line) 30%);
+    }
+
+    .primary,
+    .modal-actions .primary {
+      background: var(--button-bg);
+      color: var(--button-text);
+      border-color: transparent;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      background: rgba(2, 8, 23, 0.52);
+      backdrop-filter: blur(10px);
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .settings-modal {
+      width: min(520px, 100%);
+      max-height: min(680px, calc(100dvh - 36px));
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--modal-bg);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.3);
+      padding: 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .modal-head h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.05;
+    }
+
+    .modal-head p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .settings-form {
+      display: grid;
+      gap: 18px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    .field label,
+    .option-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 52px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--digit-bg), transparent 22%);
+      color: var(--ink);
+      outline: none;
+      padding: 0 10px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent), transparent 78%);
+    }
+
+    .quick-times {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .theme-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--digit-bg), transparent 50%);
+    }
+
+    .theme-toggle button.active {
+      background: var(--button-bg);
+      color: var(--button-text);
+      border-color: transparent;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    @media (max-width: 720px), (max-height: 620px) {
+      .app {
+        width: min(100vw - 16px, 1220px);
+        gap: 8px;
+        padding: 8px 0;
+      }
+
+      .topbar {
+        min-height: 52px;
+        padding: 7px;
+      }
+
+      .timer-stage {
+        gap: 10px;
+        padding: 14px 10px;
+      }
+
+      .school-logo {
+        width: min(98vw, 900px);
+        max-height: 220px;
+      }
+
+      .digit-block {
+        min-height: clamp(84px, 22vh, 138px);
+      }
+
+      .digit {
+        font-size: clamp(58px, 20vw, 118px);
+      }
+
+      .control-buttons {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .control-buttons .primary {
+        grid-column: 1 / -1;
+      }
+
+      .footer,
+      .timer-meta {
+        font-size: 12px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        overflow: auto;
+      }
+
+      .app {
+        min-height: 100dvh;
+        height: auto;
+      }
+
+      .field-grid,
+      .quick-times,
+      .modal-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .timer-meta,
+      .footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <main class="app">
+    <header class="topbar">
+      <button type="button" class="icon-button" id="settingsBtn" aria-label="Sozlamalar" title="Sozlamalar">⚙</button>
+      <div class="status-chip" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="statusText">Tayyor</span>
+      </div>
+    </header>
+
+    <section class="timer-stage" aria-label="Taymer">
+      <img class="school-logo" id="schoolLogo" src="2.png" alt="Registon xususiy maktabi logotipi">
+      <div class="timer-display" aria-live="polite">
+        <div class="digit-block"><span class="digit" id="hours">00</span></div>
+        <div class="separator" aria-hidden="true"><span></span><span></span></div>
+        <div class="digit-block"><span class="digit" id="minutes">25</span></div>
+        <div class="separator" aria-hidden="true"><span></span><span></span></div>
+        <div class="digit-block"><span class="digit" id="seconds">00</span></div>
+      </div>
+      <div class="progress-shell" aria-hidden="true">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="timer-meta">
+        <span id="durationText">Davomiylik: 25 daqiqa</span>
+        <span id="finishText">Boshlash uchun vaqtni sozlang</span>
+      </div>
+    </section>
+
+    <div class="control-buttons">
+      <button type="button" class="primary" id="startPauseBtn">Boshlash</button>
+      <button type="button" id="resetBtn">Qayta</button>
+      <button type="button" id="fullscreenBtn">To'liq ekran</button>
+    </div>
+
+    <footer class="footer">
+      <span>Registon xususiy maktabi</span>
+      <span>Minimal taymer paneli</span>
+    </footer>
+  </main>
+
+  <div class="modal-backdrop" id="settingsBackdrop" aria-hidden="true">
+    <aside class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head">
+        <div>
+          <h1 id="settingsTitle">Taymer sozlash</h1>
+          <p>Dars, tanaffus yoki imtihon uchun vaqt va rang rejimini belgilang.</p>
+        </div>
+        <button type="button" class="icon-button" id="closeSettingsBtn" aria-label="Yopish" title="Yopish">×</button>
+      </div>
+
+      <div class="settings-form">
+        <div class="field-grid">
+          <div class="field">
+            <label for="hoursInput">Soat</label>
+            <input id="hoursInput" type="number" min="0" max="23" value="0" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="minutesInput">Daqiqa</label>
+            <input id="minutesInput" type="number" min="0" max="59" value="25" inputmode="numeric">
+          </div>
+          <div class="field">
+            <label for="secondsInput">Soniya</label>
+            <input id="secondsInput" type="number" min="0" max="59" value="0" inputmode="numeric">
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="option-label">Tez tanlash</span>
+          <div class="quick-times">
+            <button type="button" data-minutes="5">5 daq</button>
+            <button type="button" data-minutes="15">15 daq</button>
+            <button type="button" data-minutes="45">45 daq</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="option-label">Rang rejimi</span>
+          <div class="theme-toggle" role="group" aria-label="Rang rejimini tanlash">
+            <button type="button" class="active" data-theme-option="light">Oq</button>
+            <button type="button" data-theme-option="blue">Ko'k</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelSettingsBtn">Bekor qilish</button>
+          <button type="button" class="primary" id="saveSettingsBtn">Saqlash</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const body = document.body;
+    const logo = document.getElementById("schoolLogo");
+    const hoursEl = document.getElementById("hours");
+    const minutesEl = document.getElementById("minutes");
+    const secondsEl = document.getElementById("seconds");
+    const progressBar = document.getElementById("progressBar");
+    const statusText = document.getElementById("statusText");
+    const durationText = document.getElementById("durationText");
+    const finishText = document.getElementById("finishText");
+    const settingsBtn = document.getElementById("settingsBtn");
+    const settingsBackdrop = document.getElementById("settingsBackdrop");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const cancelSettingsBtn = document.getElementById("cancelSettingsBtn");
+    const saveSettingsBtn = document.getElementById("saveSettingsBtn");
+    const startPauseBtn = document.getElementById("startPauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const inputs = {
+      hours: document.getElementById("hoursInput"),
+      minutes: document.getElementById("minutesInput"),
+      seconds: document.getElementById("secondsInput")
+    };
+
+    let totalSeconds = 25 * 60;
+    let remainingSeconds = totalSeconds;
+    let timerId = null;
+    let running = false;
+    let selectedTheme = "light";
+
+    const pad = (value) => String(value).padStart(2, "0");
+    const clamp = (value, min, max) => Math.min(Math.max(Number(value) || 0, min), max);
+
+    function readInputSeconds() {
+      const hours = clamp(inputs.hours.value, 0, 23);
+      const minutes = clamp(inputs.minutes.value, 0, 59);
+      const seconds = clamp(inputs.seconds.value, 0, 59);
+      inputs.hours.value = hours;
+      inputs.minutes.value = minutes;
+      inputs.seconds.value = seconds;
+      return (hours * 3600) + (minutes * 60) + seconds;
+    }
+
+    function writeInputs(seconds) {
+      inputs.hours.value = Math.floor(seconds / 3600);
+      inputs.minutes.value = Math.floor((seconds % 3600) / 60);
+      inputs.seconds.value = seconds % 60;
+    }
+
+    function formatDuration(seconds) {
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = seconds % 60;
+      if (h > 0) return `${h} soat ${m} daqiqa`;
+      if (m > 0) return `${m} daqiqa ${s ? `${s} soniya` : ""}`.trim();
+      return `${s} soniya`;
+    }
+
+    function render() {
+      const h = Math.floor(remainingSeconds / 3600);
+      const m = Math.floor((remainingSeconds % 3600) / 60);
+      const s = remainingSeconds % 60;
+      hoursEl.textContent = pad(h);
+      minutesEl.textContent = pad(m);
+      secondsEl.textContent = pad(s);
+      durationText.textContent = `Davomiylik: ${formatDuration(totalSeconds)}`;
+      progressBar.style.transform = `scaleX(${totalSeconds ? remainingSeconds / totalSeconds : 0})`;
+    }
+
+    function applyTheme(theme) {
+      selectedTheme = theme;
+      body.dataset.theme = theme;
+      logo.src = theme === "blue" ? "1.png" : "2.png";
+      document.querySelectorAll("[data-theme-option]").forEach((item) => {
+        item.classList.toggle("active", item.dataset.themeOption === theme);
+      });
+    }
+
+    function applySettings() {
+      totalSeconds = readInputSeconds() || 1;
+      remainingSeconds = totalSeconds;
+      clearInterval(timerId);
+      timerId = null;
+      running = false;
+      statusText.textContent = "Tayyor";
+      finishText.textContent = "Boshlash uchun vaqtni sozlang";
+      startPauseBtn.textContent = "Boshlash";
+      render();
+      closeSettings();
+    }
+
+    function openSettings() {
+      writeInputs(totalSeconds);
+      settingsBackdrop.classList.add("open");
+      settingsBackdrop.setAttribute("aria-hidden", "false");
+      inputs.minutes.focus();
+    }
+
+    function closeSettings() {
+      settingsBackdrop.classList.remove("open");
+      settingsBackdrop.setAttribute("aria-hidden", "true");
+      settingsBtn.focus();
+    }
+
+    function stopTimer(finished = false) {
+      clearInterval(timerId);
+      timerId = null;
+      running = false;
+      startPauseBtn.textContent = "Boshlash";
+      statusText.textContent = finished ? "Tugadi" : "Pauza";
+      finishText.textContent = finished ? "Vaqt yakunlandi" : "Taymer to'xtatildi";
+    }
+
+    function tick() {
+      if (remainingSeconds <= 0) {
+        stopTimer(true);
+        render();
+        return;
+      }
+      remainingSeconds -= 1;
+      render();
+      if (remainingSeconds <= 0) stopTimer(true);
+    }
+
+    function startTimer() {
+      if (!running && remainingSeconds <= 0) {
+        remainingSeconds = totalSeconds;
+      }
+      running = true;
+      statusText.textContent = "Ishlamoqda";
+      startPauseBtn.textContent = "Pauza";
+      const finishAt = new Date(Date.now() + remainingSeconds * 1000);
+      finishText.textContent = `Tugash vaqti: ${finishAt.toLocaleTimeString("uz-UZ", { hour: "2-digit", minute: "2-digit" })}`;
+      clearInterval(timerId);
+      timerId = setInterval(tick, 1000);
+    }
+
+    settingsBtn.addEventListener("click", openSettings);
+    closeSettingsBtn.addEventListener("click", closeSettings);
+    cancelSettingsBtn.addEventListener("click", closeSettings);
+    saveSettingsBtn.addEventListener("click", applySettings);
+
+    settingsBackdrop.addEventListener("click", (event) => {
+      if (event.target === settingsBackdrop) closeSettings();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && settingsBackdrop.classList.contains("open")) {
+        closeSettings();
+      }
+    });
+
+    startPauseBtn.addEventListener("click", () => {
+      if (running) {
+        stopTimer(false);
+        return;
+      }
+      startTimer();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      clearInterval(timerId);
+      timerId = null;
+      running = false;
+      remainingSeconds = totalSeconds;
+      statusText.textContent = "Tayyor";
+      finishText.textContent = "Boshlash uchun vaqtni sozlang";
+      startPauseBtn.textContent = "Boshlash";
+      render();
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      const target = document.documentElement;
+      if (!document.fullscreenElement) {
+        target.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+
+    document.querySelectorAll("[data-minutes]").forEach((button) => {
+      button.addEventListener("click", () => {
+        inputs.hours.value = 0;
+        inputs.minutes.value = button.dataset.minutes;
+        inputs.seconds.value = 0;
+      });
+    });
+
+    document.querySelectorAll("[data-theme-option]").forEach((button) => {
+      button.addEventListener("click", () => {
+        applyTheme(button.dataset.themeOption);
+      });
+    });
+
+    applyTheme(selectedTheme);
+    render();
+  </script>
+</body>
+</html>
